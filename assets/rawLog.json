@@ -1,0 +1,34 @@
+{
+	"PermissionArtefact" : "dc9d0d30-43f5-11ea-9987-6f120097227b",
+    "FlightLog": {
+        "GeofenceBreach": [
+            {
+                "Latitude": 77.609852,
+                "Longitude": 12.934796,
+                "TimeStamp": 1580210010
+            },
+            {
+                "Latitude": 77.610646,
+                "Longitude": 12.934183,
+                "TimeStamp": 1580210020
+            },
+            {
+                "Latitude": 77.610100,
+                "Longitude": 12.933551,
+                "TimeStamp":  1580210040
+            }
+        ],
+        "Land": {
+            "Latitude": 77.609316,
+            "Longitude": 12.934158,
+            "TimeStamp": 1580210400
+        },
+        "TakeOff": {
+            "Latitude": 77.609316,
+            "Longitude": 12.934158,
+            "TimeStamp": 158021000
+        }		
+    },
+	"Signature": "dM8P/gSoXtu8po6/AyCLXyGQkDZMLwLE5IXDI7EJQ6IJY1Ih3VRxrtIQ5ReAQb0T0lSf8eQYPfPt1vdSBK3zukL7lhz5ZiXmmYUFsdQYKclz/in1eNhkGgDSgpjqmQEJMcrFzw9r4aQUozP++6a3QaiRAGnFeglsqJ9vuXlINclL+TOyVx8wZGkAxrZPMe3RTemde3a9+Tq0LGzbX28770O2LclHTSGYpFULmydZuOD5pX2PmzTNsSrgL68c3RgVMWWKrvzdtDzVdtFuQ4DowkbOqdq8UIuK4k6YuHbI2rbJlCF1ERwMWZQTHyRUkf0e6hhhhH8SdUaWXIMzuxw6xQ=="
+	
+}

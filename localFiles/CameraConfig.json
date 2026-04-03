@@ -1,0 +1,100 @@
+{
+"cameras": [
+{
+"name": "Sony A6000",
+"sensor_height": "15.60",
+"sensor_width": "23.50",
+"focal_length": "16.0",
+"image_height": "4000",
+"image_width": "6000"
+},
+{
+"name": "Sony Rx100 II",
+"sensor_height": "8.8",
+"sensor_width": "13.2",
+"focal_length": "10.4",
+"image_height": "3648",
+"image_width": "5472"
+},
+{
+"name": "senseFly Aeria X",
+"sensor_height": "15.60",
+"sensor_width": "23.50",
+"focal_length": "18.0",
+"image_height": "4000",
+"image_width": "6000"
+},
+{
+"name": "GO Pro Hero 4",
+"sensor_height": "4.55",
+"sensor_width": "6.17",
+"focal_length": "3",
+"image_height": "3000",
+"image_width": "4000"
+},
+{
+"name": "GO Pro Hero 7",
+"sensor_height": "44.9",
+"sensor_width": "62.3",
+"focal_length": "17",
+"image_height": "3000",
+"image_width": "4000"
+},
+{
+"name": "Canon s100 power shot",
+"sensor_height": "5.70",
+"sensor_width": "7.60",
+"focal_length": "5.2",
+"image_height": "3000",
+"image_width" : "4000"
+},
+{
+"name": "RedEdge",
+"sensor_height": "3.6",
+"sensor_width": "4.8",
+"focal_length": "5.5",
+"image_height": "960",
+"image_width": "1280"
+},
+{
+"name": "Sentera double 4k sensor",
+"sensor_height": "4.65",
+"sensor_width": "6.2",
+"focal_length": "5.4",
+"image_height": "3000",
+"image_width": "4000"
+},
+{
+"name": "Micasense Altum",
+"sensor_height": "5.35",
+"sensor_width": "7.16",
+"focal_length": "8",
+"image_height": "1544",
+"image_width": "2064"
+},
+{
+"name": "RedEdge-MX",
+"sensor_height": "3.6",
+"sensor_width": "4.8",
+"focal_length": "5.4",
+"image_height": "960",
+"image_width" : "1280"
+},
+{
+"name": "RedEdge P",
+"sensor_height": "3.6",
+"sensor_width": "4.8",
+"focal_length": "5.4",
+"image_height": "1088",
+"image_width": "1456"
+},
+{
+"name": "RedEdge M",
+"sensor_height": "3.6",
+"sensor_width": "4.8",
+"focal_length": "5.4",
+"image_height": "960",
+"image_width": "1280"
+}
+]
+}

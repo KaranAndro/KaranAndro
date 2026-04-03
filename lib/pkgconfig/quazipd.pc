@@ -1,0 +1,12 @@
+prefix=C:\Qt\Qt5.14\5.14.1\mingw73_64
+exec_prefix=${prefix}
+libdir=/
+includedir=${prefix}/include
+
+
+Name: Quazipd
+Description: Quazipd Library
+Libs: -L${libdir} -lquazipd 
+Cflags: -I${includedir}
+Requires: Qt5Core
+
