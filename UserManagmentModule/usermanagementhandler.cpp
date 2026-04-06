@@ -4,6 +4,7 @@
 #include <openssl/evp.h>
 #include <openssl/rand.h>
 #include <openssl/crypto.h>
+#include "../FlightLogs/Logs/GCSLogs.h"
 
 UserManagementHandler* UserManagementHandler::m_instance = nullptr;
 
@@ -112,6 +113,13 @@ UserManagementHandler::UserManagementHandler(QObject *parent) :
     QObject(parent)
 {
     callDB();
+    sessionTimer = new QTimer(this);
+    sessionTimer->setInterval(30 * 60 * 1000); // 30 minutes
+    connect(sessionTimer, &QTimer::timeout, this, [this]() {
+        // Logout logic
+        setCurrentUser("");
+        GCSLog::instance()->insertLogIntoDatabase(QDateTime::currentDateTime(), "INFO", getCurrentUserName(), "Authentication", "Session expired due to inactivity");
+    });
 }
 
 void UserManagementHandler::setCurrentUser(QString mUser)
@@ -501,12 +509,6 @@ bool UserManagementHandler::validateUserPass(QString userName, QString password)
             QString migratedHash;
             if (storedHash.startsWith(QLatin1String("pbkdf2_sha256$"))) {
                 verified = verifyPbkdf2Sha256(password, storedHash);
-            } else if (isLegacyMd5Hex(storedHash)) {
-                const QString legacyMd5 = QString(QCryptographicHash::hash(password.toUtf8(), QCryptographicHash::Md5).toHex());
-                verified = (storedHash == legacyMd5);
-                if (verified) {
-                    migratedHash = pbkdf2Sha256Encode(password);
-                }
             } else {
                 return false;
             }
@@ -526,7 +528,13 @@ bool UserManagementHandler::validateUserPass(QString userName, QString password)
                         migratedHash
                     );
                 }
+                // Log successful login
+                GCSLog::instance()->insertLogIntoDatabase(QDateTime::currentDateTime(), "INFO", userName, "Authentication", "User logged in successfully");
+                sessionTimer->start();
                 return true;
+            } else {
+                // Log failed login attempt
+                GCSLog::instance()->insertLogIntoDatabase(QDateTime::currentDateTime(), "WARNING", userName, "Authentication", "Failed login attempt");
             }
 
             return false;

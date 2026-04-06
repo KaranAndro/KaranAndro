@@ -1,5 +1,6 @@
 #include "readerthread.h"
 #include "myserialport.h"
+#include <QMutex>
 
 ReaderThread *ReaderThread::m_readerthread=NULL;
 ReaderThread::ReaderThread(QObject *parent):
@@ -44,6 +45,7 @@ void ReaderThread::run()
 //}
 
 void ReaderThread::connectToDatabase(){
+    QMutexLocker locker(&dbMutex);
 //    if(!db.isOpen())
 //    {
         m_dbHandle = QSqlDatabase::addDatabase( "QSQLITE" );

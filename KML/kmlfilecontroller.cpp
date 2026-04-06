@@ -13,6 +13,8 @@
 
 #include "kmlfilecontroller.h"
 #include <QDomDocument>
+#include <QXmlSimpleReader>
+#include <QXmlInputSource>
 #include <QStringList>
 #include <QDebug>
 #include <QFile>
@@ -230,10 +232,20 @@ QDomDocument KMLFileController::loadFile(const QString& kmlFile)
         return QDomDocument();
     }
 
+    // Basic file type validation: check if it starts with XML declaration or <kml
+    QByteArray peek = file.peek(100);
+    if (!peek.contains("<kml") && !peek.startsWith("<?xml")) {
+        return QDomDocument();
+    }
+
+    QXmlSimpleReader reader;
+    QXmlInputSource source(&file);
+    reader.setFeature("http://xml.org/sax/features/external-general-entities", false);
+    reader.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
     QDomDocument doc;
     QString errorMessage;
     int errorLine;
-    if (!doc.setContent(&file, &errorMessage, &errorLine)) {
+    if (!doc.setContent(&source, &reader, &errorMessage, &errorLine)) {
         return QDomDocument();
     }
     return doc;

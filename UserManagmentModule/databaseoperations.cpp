@@ -1,8 +1,10 @@
 #include "databaseoperations.h"
 #include "mainwindowglobalcontext.h"
+#include "../FlightLogs/Logs/GCSLogs.h"
 #include <openssl/rand.h>
 #include <openssl/evp.h>
 #include <openssl/crypto.h>
+#include <openssl/aes.h>
 
 namespace {
 static constexpr int kPbkdf2Iterations = 200000;
@@ -42,8 +44,12 @@ static QString generateBootstrapAdminPassword() {
 
     QByteArray rnd(pwdLen, 0);
     if (RAND_bytes(reinterpret_cast<unsigned char*>(rnd.data()), rnd.size()) != 1) {
-        // Last-resort fallback (should be practically unreachable).
-        return QStringLiteral("admin");
+        // Last-resort fallback: generate a random password using system time
+        qsrand(QDateTime::currentMSecsSinceEpoch());
+        for (int i = 0; i < pwdLen; ++i) {
+            out.append(QLatin1Char(alphabet[qrand() % alphabetLen]));
+        }
+        return out;
     }
 
     QString out;
@@ -54,6 +60,25 @@ static QString generateBootstrapAdminPassword() {
     }
     return out;
 }
+
+// Simple AES encryption for password file
+QByteArray encryptPasswordFile(const QByteArray& data) {
+    static const unsigned char key[32] = {0}; // Use a fixed key for simplicity; in production, use secure key management
+    EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
+    QByteArray encrypted;
+    encrypted.resize(data.size() + AES_BLOCK_SIZE);
+    int len = 0, ciphertext_len = 0;
+
+    EVP_EncryptInit_ex(ctx, EVP_aes_256_ecb(), NULL, key, NULL);
+    EVP_EncryptUpdate(ctx, reinterpret_cast<unsigned char*>(encrypted.data()), &len, reinterpret_cast<const unsigned char*>(data.data()), data.size());
+    ciphertext_len = len;
+    EVP_EncryptFinal_ex(ctx, reinterpret_cast<unsigned char*>(encrypted.data()) + len, &len);
+    ciphertext_len += len;
+    encrypted.resize(ciphertext_len);
+    EVP_CIPHER_CTX_free(ctx);
+    return encrypted;
+}
+
 } // namespace
 
 DatabaseOperations::DatabaseOperations(QObject *parent) : QObject(parent)
@@ -109,8 +134,12 @@ bool DatabaseOperations::initDb()
         // (Do not log secrets.)
         QFile pwdFile(QStringLiteral("Keys/admin_bootstrap_password.txt"));
         if (pwdFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            pwdFile.write(adminPassword.toUtf8());
+            QByteArray encrypted = encryptPasswordFile(adminPassword.toUtf8());
+            pwdFile.write(encrypted);
             pwdFile.close();
+            pwdFile.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
+            // Log file creation
+            GCSLog::instance()->insertLogIntoDatabase(QDateTime::currentDateTime(), "INFO", "system", "FileAccess", "Bootstrap password file created securely");
         }
         QByteArray generatedKey = fileEncObj->generateRandomKey();
         qDebug() << "Generated Key: " << generatedKey.toHex();

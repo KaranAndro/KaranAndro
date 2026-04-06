@@ -7,6 +7,7 @@
 #include <QQuickItem>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QTimer>
 
 #include "databaseoperations.h"
 #include "userhandler.h"
@@ -139,6 +140,9 @@ signals:
     void clickedOnEditUser();
     void textNotFound();
     void userLogin();
+
+private:
+    QTimer *sessionTimer;
 
 };
 

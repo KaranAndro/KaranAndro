@@ -1,0 +1,211 @@
+You are performing a security code review of a Qt C++ desktop application against the OWASP Top 10 for Desktop Apps (DA1–DA10). Your goal is to produce a structured audit report with findings, risk ratings, and remediation guidance.
+
+---
+
+## SCOPE
+
+Review the entire codebase recursively. Focus on:
+- All `.cpp`, `.h`, `.ui`, `.qrc`, `.pro`, `.cmake`, `CMakeLists.txt` files
+- Config files, `.json`, `.xml`, `.ini`, `.env`, `.plist` files
+- Any bundled scripts, SQL files, or third-party dependency manifests
+- Build output configs and deployment scripts if present
+
+---
+
+## AUDIT PARAMETERS
+
+For each category below, search for the specific patterns listed. Flag every match with file path, line number, and a short explanation.
+
+---
+
+### DA1 – Injections
+
+**Patterns to find:**
+- `QSqlQuery` used with string concatenation instead of `bindValue()` / `addBindValue()`
+- `QProcess::start()` or `QProcess::execute()` called with unsanitized user input
+- XML parsing via `QXmlStreamReader` or `QDomDocument` without disabling external entity resolution (XXE)
+- LDAP queries built via string concatenation
+- `system()`, `popen()`, `exec*()` calls with dynamic arguments
+- Any format string built from user-supplied data passed to `printf`-family functions
+
+**Report:** List each injection point, its type (SQLi / CMDi / XMLi / LDAPi), and whether input is sanitized before use.
+
+---
+
+### DA2 – Broken Authentication & Session Management
+
+**Patterns to find:**
+- Login/auth flows that don't use constant-time comparison for credentials (timing attack risk)
+- Session tokens stored in plain `QSettings` (registry or INI without encryption)
+- No session expiry or inactivity timeout logic
+- Auth bypass if offline (app functions fully without re-authenticating after network loss)
+- Import/export operations to external drives or network shares that skip auth checks
+- Hardcoded default credentials (admin/admin, test/test, etc.)
+
+**Report:** Describe each auth weakness, where it occurs, and what an attacker could do.
+
+---
+
+### DA3 – Sensitive Data Exposure
+
+**Patterns to find:**
+- Sensitive data (passwords, tokens, PII, keys) held in `QString`, `std::string`, or raw `char[]` beyond its required scope — not zeroed post-use
+- `qDebug()`, `QDebug`, `std::cout`, logging calls that print sensitive values
+- Hardcoded secrets: API keys, passwords, tokens, connection strings in source or resource files
+- `QSettings` storing plaintext passwords or tokens
+- Temp files created with sensitive content that aren't securely deleted
+- Memory dumps or crash logs that might capture sensitive heap data
+
+**Report:** For each finding, state what data is exposed, where, and the exposure vector (log, file, memory, registry).
+
+---
+
+### DA4 – Improper Cryptography Usage
+
+**Patterns to find:**
+- Use of MD5, SHA1, DES, RC4, or 3DES (deprecated/weak)
+- ECB mode used for AES or block ciphers
+- Static / hardcoded IV or salt values
+- Same crypto key reused across all installations (key derived from machine-static info or hardcoded)
+- `qrand()` / `rand()` / `srand()` used for cryptographic purposes instead of a CSPRNG
+- Integrity checks using CRC32 or simple XOR instead of HMAC
+- Custom crypto implementations instead of established libraries
+
+**Report:** For each finding, state the algorithm, why it's weak or misused, and the correct replacement.
+
+---
+
+### DA5 – Improper Authorization
+
+**Patterns to find:**
+- File/folder creation without explicit permission settings (default umask)
+- No role-based access check before sensitive operations (file delete, config change, admin panel access)
+- User role stored in a client-side location (registry, INI file, local DB) without server-side validation
+- `QFile::setPermissions()` not called or overly permissive (world-writable)
+- Admin-only features accessible from the UI without privilege check
+- Privilege escalation paths (app runs as SYSTEM/root unnecessarily)
+
+**Report:** For each finding, state what resource or action is improperly protected and what role should be required.
+
+---
+
+### DA6 – Security Misconfiguration
+
+**Patterns to find:**
+- Named pipes created without ACL restrictions
+- Registry keys written with default (world-readable/writable) permissions
+- File type not validated before processing (check extension AND magic bytes)
+- Third-party services or plugins loaded without signature verification
+- Debug builds or verbose error messages shipped in release configuration
+- `QNetworkAccessManager` with SSL errors ignored (`ignoreSslErrors()` called unconditionally)
+- Application requires and requests excessive OS privileges
+
+**Report:** For each finding, describe the misconfiguration, its exploitability, and the correct configuration.
+
+---
+
+### DA7 – Insecure Communication
+
+**Patterns to find:**
+- HTTP used instead of HTTPS for any network call
+- `QSslConfiguration` with weak cipher suites or TLS 1.0/1.1 enabled
+- SSL certificate validation disabled (`QSslSocket::setPeerVerifyMode(QSslSocket::VerifyNone)`)
+- Database connections without TLS/SSL enforcement
+- MQTT, CoAP, or custom protocol communication without encryption
+- Credentials or tokens sent in URL query parameters
+- WebSocket connections without WSS
+
+**Report:** For each finding, identify the protocol, the endpoint, and whether plaintext transmission is possible.
+
+---
+
+### DA8 – Poor Code Quality
+
+**Patterns to find:**
+- Missing or unchecked return values from security-sensitive functions
+- Buffer overflows: `strcpy`, `sprintf`, `gets`, fixed-size arrays receiving unbounded input
+- Null pointer dereferences without guards
+- Race conditions: shared resources accessed from multiple `QThread` instances without `QMutex` / `QReadWriteLock`
+- DLL/SO loaded via relative path (DLL preloading risk on Windows)
+- No code signing configuration in the build system
+- Missing ASLR/DEP/stack canary flags in compiler/linker settings (`-fstack-protector`, `/GS`, `/DYNAMICBASE`, `/NXCOMPAT`)
+- Integer overflow in size calculations before `malloc`/`new`
+
+**Report:** For each finding, state the vulnerability class, the exact location, and the potential exploit scenario.
+
+---
+
+### DA9 – Using Components with Known Vulnerabilities
+
+**Patterns to find:**
+- Qt version in use — flag if below current LTS (check `.pro`, `CMakeLists.txt`, or `qmake` version)
+- Third-party libraries listed in dependencies — extract names and versions
+- OpenSSL version bundled — flag if below 3.x or 1.1.1
+- Any library with a known CVE in the version range used (cross-reference against NVD if possible)
+- Use of deprecated Qt modules (`QtScript`, `Qt3Support`, `QWebView` instead of `QWebEngineView`)
+- System libraries dynamically linked that may be outdated on target OS
+
+**Report:** List all identified components with version, current latest version, and known CVEs if applicable.
+
+---
+
+### DA10 – Insufficient Logging & Monitoring
+
+**Patterns to find:**
+- No logging on: failed login attempts, privilege escalation attempts, config changes, file access
+- Logs written to world-writable locations
+- Log entries contain no timestamp or user identity
+- No log rotation or size cap (potential DoS via log exhaustion)
+- Sensitive data present in log output (covered in DA3 but flag here too for traceability)
+- No integrity protection on log files (logs can be tampered without detection)
+- Crash/exception handlers that silently swallow errors with no record
+
+**Report:** State what events are missing from logs and what a forensic investigation would be unable to reconstruct.
+
+---
+
+## OUTPUT FORMAT
+
+Generate a Markdown report with this structure:
+```markdown
+# STQC OWASP Desktop App Audit Report
+**Application:** [App name from codebase]  
+**Qt Version:** [Detected version]  
+**Audit Date:** [Today]  
+**Auditor:** Claude Code
+
+---
+
+## Executive Summary
+[3–5 sentence summary of overall security posture, total findings, critical count]
+
+---
+
+## Findings
+
+### DA1 – Injections
+**Risk Level:** Critical / High / Medium / Low / None  
+
+| # | File | Line | Issue | Severity | Recommendation |
+|---|------|------|-------|----------|----------------|
+| 1 | path/to/file.cpp | 142 | SQL query built via string concat | Critical | Use QSqlQuery::bindValue() |
+
+[Repeat table for each DA category]
+
+---
+
+## Remediation Priority
+List top 10 findings ordered by severity and exploitability.
+
+---
+
+## Positive Findings
+[Note any security controls that ARE correctly implemented]
+
+---
+
+## Appendix: Files Reviewed
+[List all files scanned]
+```
+
+---

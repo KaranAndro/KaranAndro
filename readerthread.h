@@ -121,7 +121,8 @@ signals:
 public slots:
    Q_INVOKABLE float updateProgressBarValue();
 
-
+private:
+    QMutex dbMutex;
 
 };
 

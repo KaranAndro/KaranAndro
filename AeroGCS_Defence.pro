@@ -26,6 +26,8 @@ CONFIG += c++11
 CONFIG += c++17
 CONFIG += utf8_source
 CONFIG += resources_big
+QMAKE_CXXFLAGS += -fstack-protector-strong -fPIE
+QMAKE_LFLAGS += -pie -Wl,-z,relro,-z,now
 
 
 #PRECOMPILED_HEADER  = precompHeaders.h
