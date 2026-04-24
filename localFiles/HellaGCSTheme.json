@@ -1,0 +1,26 @@
+[
+{
+"GCSTheme": {
+"dropShadowColor" : "#0B0C0B",
+"themeColor" : "#B7AD48",
+"backgroundPrimaryColor" : "#111C11",
+"backgroundSecondaryColor" : "#4B5346",
+"transparentColor" : "transparent",
+"genericComponentColor":"#303930",
+"disableButtonColor":"#313131",
+"buttonHoverColor":"#BDB02B",
+"buttonTextColor":"#333333",
+"solidButtonTextColor" : "#FFFFFF",
+"textPrimaryColor" : "#FCFCFC",
+"textSecondaryColor" : "#D5D5D5",
+"disableColour" : "transparent",
+"dropshadowHorizontalOffset" : "2",
+"dropshadowVerticalOffset" : "2",
+"dropshadowRadius" : "10",
+"dropshadowSamples" : "10",
+"rectBG1" : "#666666",
+"rectBG2" : "#3C3C3C",
+"Assets": "/Assets/HellaGCSTheme/"
+}
+}
+]

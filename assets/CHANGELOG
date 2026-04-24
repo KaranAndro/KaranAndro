@@ -1,0 +1,61 @@
+The change log provides a information about resent changes happen in build
+installers for the supported desktop Qt platforms: Linux, Microsoft Windows, and
+macOS.
+
+-----------------28-08-2020 Build-181---------------
+
+***************** changed ********************
+
+***************** added ********************
+- simulation support for developers
+- fly later functionality
+
+***************** removed ********************
+
+-
+
+***************** bug fix ********************
+- bug fix in mode change logic
+- bug fix in Flight Approved page
+
+----------------------------------------------------
+
+
+
+-----------------26-06-2020 Build-145---------------
+
+***************** changed ********************
+
+***************** added ********************
+- Ask for Admin privillages
+
+***************** removed ********************
+
+- removed logo from message box
+
+***************** bug fix ********************
+- Video streaming
+
+----------------------------------------------------
+
+
+
+-----------------12-03-2020-------------------------
+
+***************** changed ********************
+
+***************** added ********************
+
+
+***************** removed ********************
+
+- removed logo from message box
+
+***************** bug fix ********************
+- Geofence poly line not ploting
+- Unit not updating
+- Waypoint screen messagebox string change
+- Navbar z axis set
+- Flyview screen display default altitude
+
+----------------------------------------------------

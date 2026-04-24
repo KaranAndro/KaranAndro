@@ -1,0 +1,899 @@
+import QtQuick.Particles 2.0
+import SettingsHandlerLib 1.0
+import QtQuick 2.12
+import QtQuick.Window 2.12
+import QtGraphicalEffects 1.12
+import QtQuick.Layouts 1.12
+import QtQuick.Controls 2.12
+import ProjectModelHelperLib 1.0
+import ProjectStructureLib 1.0
+import QtQuick.Dialogs 1.2
+import SerialPortLib 1.0
+import AeroGCSLoginLib 1.0
+import SelectPlanBackendLib 1.0
+import FlightStatesticsLib 1.0
+import LocalStringsLib 1.0
+import StyleGlobalConstsLib 1.0
+import LocalStringsLib 1.0
+import MissionStatisticsLib 1.0
+import VerticalPlanGenerationLib 1.0
+import AccessGrantHandlerLib 1.0
+import MainWindowGlobalContextLib 1.0
+
+Rectangle{
+    id: myFirstProjectWindow
+    width: StyleGlobalConsts.windowWidth()
+    height:StyleGlobalConsts.windowHeight()
+    visible: true
+    objectName:qsTr("MyProject")
+    color: StyleGlobalConsts.getBackgroundPrimaryColor()
+    signal sendPush()
+    signal sendPushMyserial()
+
+    MessageBox{
+        id: serialPortNotConnectedMessage
+        messageDetails: LocalStrings.getLocalTextValue("yes")
+        messageDescription: "Device is not connected! Do you want to connect the device?"
+        onOkButtonClickSignal: {
+            serialPortNotConnectedMessage.hide()
+            mainStackView.push(mainStackView.mainMyserilPortStackView)
+        }
+        onCancelButtonClickSignal: {
+            serialPortNotConnectedMessage.hide()
+        }
+    }
+
+    MessageBox{
+        id: subscriptionAlert
+        width:  StyleGlobalConsts.windowWidth() * 0.3
+        height: StyleGlobalConsts.windowHeight() * 0.25
+        messageDetails :  LocalStrings.getLocalTextValue("ok")
+        messageDescription: LocalStrings.getLocalTextValue("planSubscriptionAlert")
+        onOkButtonClickSignal: {
+            subscriptionAlert.close()
+        }
+    }
+
+    MessageBox{
+        id: kmlSaveMessage
+        onOkButtonClickSignal: kmlSaveMessage.hide()
+    }
+
+    MessageBox{
+        id: emptyPlanMessage
+        messageDetails:  LocalStrings.getLocalTextValue("no")
+        messageDescription :  LocalStrings.getLocalTextValue("planNotAvailable")
+        onOkButtonClickSignal: {
+            emptyPlanMessage.hide()
+        }
+    }
+
+    MessageBox{
+        id: deletePlanMessage
+        messageDetails:  LocalStrings.getLocalTextValue("yes")
+        messageDescription: "Do you really want to delete the plan?"
+        onOkButtonClickSignal: {
+            deletePlanMessage.hide()
+            if(planFlag == 1)
+            {
+                ProjectStructure.deletPlan(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                if(listView.currentIndex == 0)
+                {
+                    gMapImage.source  = "/assets/map_placeholder.png"
+                }
+
+                ProjectStructure.loadPlans(ProjectStructure.getProjectIndex());
+                if(SelectPlanBackend.dataList[listView.currentIndex])
+                {
+                    if(ProjectStructure.isFileExists( SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"))
+                    {
+                        gMapImage.source = "File:" + SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"
+                    }
+                    else
+                    {
+                        gMapImage.source  = "/assets/map_placeholder.png"
+                    }
+                }
+                else
+                {
+                    gMapImage.source  = "/assets/map_placeholder.png"
+                    openPlanButton.visible = false
+                }
+
+            }
+            if(planFlag == 2)
+            {
+
+                ProjectStructure.deletPlan(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                if(listView.currentIndex == 0)
+                {
+                    gMapImage.source  = "/assets/map_placeholder.png"
+                }
+
+                ProjectStructure.loadCompletedPlans(ProjectStructure.getProjectIndex());
+                if(SelectPlanBackend.dataList[listView.currentIndex])
+                {
+                    if(ProjectStructure.isFileExists( SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"))
+                    {
+                        gMapImage.source = "File:" + SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"
+                    }
+                    else
+                    {
+                        gMapImage.source  = "/assets/map_placeholder.png"
+                    }
+                }
+                else
+                {
+                    gMapImage.source  = "/assets/map_placeholder.png"
+                }
+            }
+        }
+        onCancelButtonClickSignal: {
+            deletePlanMessage.hide()
+        }
+    }
+
+    onFocusChanged: {
+        if(focus)
+        {
+            mainWindowWithStackView.navBar.onUpdateNavBar(objectName, LocalStrings.getLocalTextValue("plannedFlights"))
+            m_reportStatus = 0
+            VerticalPlanGeneration.setVerticalPlanFlag(0)
+            SettingsHandler.readGeneralSettingsData();
+            SettingsHandler.updateUnits();
+            altUnit = SettingsHandler.getUnitDistance();
+            comingSoonLabelText.visible = false
+            listView.visible = true
+
+            openPlanButton.visible = true
+            editPlanButton.visible = true
+            startMissionBgRect.color = StyleGlobalConsts.getThemeColor()
+            openPlanText.color = StyleGlobalConsts.getSolidButtonTextColor()
+            plannedOffsiteBgRect.color = StyleGlobalConsts.getTransparentColor()
+            plannedOffsiteText.color = StyleGlobalConsts.getThemeColor()
+            editPlanBgRect.color = StyleGlobalConsts.getTransparentColor()
+            editPlanText.color = StyleGlobalConsts.getThemeColor()
+
+            ProjectStructure.loadAllPlans(ProjectStructure.getProjectIndex());
+            if(SelectPlanBackend.dataList[listView.currentIndex])
+            {
+                SelectPlanBackend.setProjectName(ProjectStructure.getProjectName());//
+                SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+
+                if(ProjectStructure.isFileExists( SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"))
+                {
+                    gMapImage.source = "File:" + SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"
+                }
+                else
+                {
+                    gMapImage.source  = "/assets/map_placeholder.png"
+                }
+            }
+            else
+            {
+                openPlanButton.visible = false
+                editPlanButton.visible = false
+                gMapImage.source  = "/assets/map_placeholder.png"
+            }
+
+            //            projectNameTextLabel.text = Qt.platform.os == "android" ? ProjectStructure.getProjectName().replace(MySerialPort.getAndroidFolderPath() + "/AeroGCSWorkspace/","")
+            //                                                                    : ProjectStructure.getProjectName().replace("AeroGCSWorkspace/","")
+            //  planNameTextLabel.text = SelectPlanBackend.getPlan()
+            //  clientNameTextLabel.text = SelectPlanBackend.getClientName()
+            planFlag = 1;
+        }
+    }
+
+    Loader{
+        id : loader
+    }
+
+    property int  planFlag : 0
+    property var altUnit;
+    property var altVal;
+    property int  m_reportStatus: 0
+
+
+    ListModel{
+        id: flightModel
+        ListElement{
+            flightPlan: "Flight for Trial"
+            flightUpdationTime: "updated 5 hr ago"
+            flightDuration: "2Hrs 30 Mins"
+            flightAltitude: "200 Fts"
+        }
+
+    }
+
+    /*****************************************Navigation Bar**********************************************/
+
+    Rectangle{
+        id: navBar
+        width: mainWindowWithStackView.navBar.width
+        height: mainWindowWithStackView.navBar.height
+    }
+
+    Rectangle{
+        id: myFirstProjectRect
+        width: myFirstProjectWindow.width
+        height: myFirstProjectWindow.height * 0.87
+        anchors.top: navBar.bottom
+        anchors.topMargin:myFirstProjectWindow.height * 0.09//0.14
+        color: StyleGlobalConsts.getBackgroundPrimaryColor()
+    }
+
+    /*************************************Code for List View*****************************************/
+
+    Rectangle{
+        id: listViewRect
+        width: myFirstProjectWindow.width * 0.6
+        height:   Qt.platform.os == "android" ? myFirstProjectRect.height * 0.93 : myFirstProjectRect.height * 0.98
+        anchors.right: myFirstProjectSecRect.left
+        anchors.top: myFirstProjectRect.top
+        anchors.topMargin:  Qt.platform.os == "android" ? myFirstProjectRect.height * 0.05 : myFirstProjectRect.height * 0.022
+        anchors.rightMargin: 50
+        anchors.left: myFirstProjectRect.left
+        anchors.leftMargin: 30
+        color: StyleGlobalConsts.getTransparentColor()
+
+        Rectangle{
+            id: listRect
+            width: listViewRect.width
+            height: listViewRect.height
+            color: StyleGlobalConsts.getTransparentColor()
+            Component{
+                id: flightDelegate
+                Rectangle{
+                    id: listViewListRect
+                    width: listViewRect.width
+                    height: listViewRect.height * 0.11
+                    property int i: index
+                    property bool current: ListView.isCurrentItem
+                    property bool focused: ListView.view.activeFocus
+                    color:StyleGlobalConsts.getTransparentColor()
+                    border.color: focus? StyleGlobalConsts.getThemeColor() : StyleGlobalConsts.getTransparentColor()
+                    onFocusChanged: {
+                        if(focus)
+                        {
+                            SettingsHandler.setFlightAltitude(model.modelData.altitude);
+                            SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                            SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+                            altVal = SettingsHandler.convertMetersIntoFeets(altUnit,model.modelData.altitude)
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            listView.currentIndex = i
+                            if(SelectPlanBackend.dataList[listView.currentIndex])
+                            {
+                                SelectPlanBackend.setProjectName(ProjectStructure.getProjectName());//
+                                SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                                SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+                                //planNameTextLabel.text = SelectPlanBackend.getPlan()
+                                if(ProjectStructure.isFileExists(SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"))
+                                {
+                                    gMapImage.source = "File:" + SelectPlanBackend.dataList[listView.currentIndex].filePath + "/Assets/planMap.png"
+                                }
+                                else
+                                {
+                                    gMapImage.source  = "/assets/map_placeholder.png"
+                                }
+                            }
+                            else
+                            {
+                                gMapImage.source  = "/assets/map_placeholder.png"
+                            }
+
+                            listView.focus = true
+                        }
+                    }
+
+                    ButtonGroup { id: group }
+
+                    Label{
+                        id: flightPlanLabel
+                        width: listViewListRect.width * 0.34
+                        height: listViewListRect.height * 0.20
+                        anchors.top: listViewListRect.top
+                        anchors.topMargin: 15
+                        anchors.left: listViewListRect.left
+                        anchors.leftMargin: 30
+                        Text{
+                            id: flightPlanText
+                            anchors.centerIn: flightPlanLabel.Center
+                            text:model.modelData.name
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.styleName: "Normal"
+                            font.pixelSize: StyleGlobalConsts.getRPASettingsLabelPixelSize()//16
+                            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+                        }
+                    }
+
+                    Label{
+                        id: flightTimeUpdationLabel
+                        width: flightPlanLabel.width
+                        height: flightPlanLabel.height
+                        anchors.top: flightPlanLabel.bottom
+                        anchors.left: listViewListRect.left
+                        anchors.leftMargin: 30
+                        anchors.topMargin: 10
+                        Text{
+                            id: flightTimeUpdationText
+                            text: model.modelData.updateTime //"updated 5 hr ago"
+                            font.styleName: "Normal"
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.pixelSize: StyleGlobalConsts.getSmallLabelPixelSize()
+                            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+                            opacity: 0.5
+                        }
+                    }
+
+                    Label{
+                        id: flightTimeLabel
+                        width: listViewListRect.width * 0.33
+                        height: listViewListRect.height * 0.20
+                        anchors.top: listViewListRect.top
+                        anchors.topMargin: 15
+                        anchors.left: flightPlanLabel.right
+                        anchors.leftMargin: 20
+                        Text{
+                            id: flightTimeText
+                            text: model.modelData.duration //"2Hrs 30 Mins"
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.styleName: "Normal"
+                            font.pixelSize: StyleGlobalConsts.getRPASettingsLabelPixelSize()//16
+                            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+                        }
+                    }
+
+                    Label{
+                        id: flightDurationLabel
+                        width: flightTimeLabel.width
+                        height: flightTimeLabel.height
+                        anchors.top: flightTimeLabel.bottom
+                        anchors.topMargin: 10
+                        anchors.left: flightTimeLabel.left
+
+                        Text{
+                            id: flightDurationText
+                            text: LocalStrings.getLocalTextValue("duration")
+                            font.styleName: "Normal"
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.pixelSize: StyleGlobalConsts.getSmallLabelPixelSize()
+                            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+                            opacity: 0.5
+                        }
+                    }
+
+                    Label{
+                        id: flightAltitudeLabel
+                        width: listViewListRect.width * 0.33
+                        height: listViewListRect.height * 0.20
+                        anchors.left: flightTimeLabel.right
+                        anchors.leftMargin: 30
+                        anchors.top: listViewListRect.top
+                        anchors.topMargin: 15
+                        Text{
+                            id: flightAltitudeText
+                            //                            text: altVal+ " " +altUnit
+                            text: SettingsHandler.convertMetersIntoFeets(altUnit,model.modelData.altitude)+ " " +altUnit
+                            //text: model.modelData.altitude + "  meters"
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.styleName: "Normal"
+                            font.pixelSize: StyleGlobalConsts.getRPASettingsLabelPixelSize()//16
+                            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+                        }
+                    }
+
+                    Label{
+                        id: flightAltitudeTextLabel
+                        width: flightAltitudeLabel.width
+                        height: flightAltitudeLabel.height
+                        anchors.left: flightAltitudeLabel.left
+                        anchors.top: flightAltitudeLabel.bottom
+                        anchors.topMargin: 10
+                        Text{
+                            id: flightAltitudeTextText
+                            text: LocalStrings.getLocalTextValue("alt")
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.styleName: "Normal"
+                            font.pixelSize: StyleGlobalConsts.getSmallLabelPixelSize()
+                            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+                            opacity: 0.5
+                        }
+                    }
+                }
+            }
+            Loader {
+                sourceComponent: listSeperator
+                width: listViewRect.width
+            }
+        }
+
+
+
+        ListView{
+            id: listView
+            anchors.fill: listViewRect
+            model: SelectPlanBackend.dataList
+            delegate: flightDelegate
+        }
+
+        Label{
+            id: comingSoonLabel
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            Text{
+                id: comingSoonLabelText
+                anchors.centerIn: parent
+                text:  LocalStrings.getLocalTextValue("comingSoon")
+                font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                font.pixelSize: StyleGlobalConsts.getButtonPixelSize()
+                font.weight: "DemiBold"
+                font.letterSpacing: 1
+            }
+        }
+    }
+
+    Component {
+        id: listSeperator
+        Rectangle {
+            height: 1
+            color: StyleGlobalConsts.getTextSecondaryColor()
+        }
+    }
+
+    /******************************* Code For Second Rounded Rectangle*********************************/
+
+    Rectangle {
+        id: myFirstProjectSecRect
+        width: myFirstProjectRect.width * 0.22
+        height:   Qt.platform.os == "android" ? myFirstProjectRect.height * 0.93 : myFirstProjectRect.height * 0.98
+        anchors.right: myFirstProjectRect.right
+        anchors.rightMargin: myFirstProjectRect.width * 0.02
+        anchors.top: listViewRect.top
+        color: StyleGlobalConsts.getBackgroundSecondaryColor()
+        Rectangle { // rounded corners for img
+            id: myFirstProjectSecSecRect
+            anchors.top: myFirstProjectSecRect.top
+            height: myFirstProjectSecRect.height * 0.53
+            width: myFirstProjectSecRect.width
+            color: StyleGlobalConsts.getBackgroundSecondaryColor()
+            border.color: StyleGlobalConsts.getThemeColor()
+            border.width: 1
+            radius: 15
+            Image{
+                id: gMapImage
+                anchors.fill: myFirstProjectSecSecRect
+                source: "/assets/map_placeholder.png"
+                visible: true
+                smooth: true
+                mipmap:  true
+                // fillMode: Image.PreserveAspectFit
+
+                Menu {
+                    id: contextMenu
+                    width: myFirstProjectSecRect.width * 0.4
+                    background: Rectangle{
+                        color: StyleGlobalConsts.getBackgroundSecondaryColor()
+                    }
+
+                    MenuItem {
+                        id: deletePlanMenuItem
+                        Text{
+                            id: deletePlanMenuItemText
+                            anchors.centerIn: parent
+                            text: LocalStrings.getLocalTextValue("delPlan")
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.pixelSize: StyleGlobalConsts.getTextEditLabelPixelSize()
+                            color: deletePlanMenuItem.highlighted ? StyleGlobalConsts.getSolidButtonTextColor() : StyleGlobalConsts.getTextPrimaryColor()
+                        }
+
+                        background: Item {
+                            implicitWidth: deletePlanMenuItemText.contentWidth
+                            implicitHeight: deletePlanMenuItemText.contentHeight + 20
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: deletePlanMenuItem.highlighted ? StyleGlobalConsts.getThemeColor() : StyleGlobalConsts.getTransparentColor()
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true // enable mouse enter events when no mouse buttons are pressed
+                                    onContainsMouseChanged: deletePlanMenuItem.highlighted = containsMouse // set the highlighted flag when the mouse hovers the MenuItem
+                                    onClicked: {
+                                        contextMenu.close()
+                                        if(listView.currentIndex >= 0 && m_reportStatus === 0){
+                                            SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                                            SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+
+                                            deletePlanMessage.messageDetails =  LocalStrings.getLocalTextValue("yes")
+                                            deletePlanMessage.messageDescription =  "Do you really want to delete the plan?"
+                                            deletePlanMessage.show()
+                                        }
+                                        else{
+                                            emptyPlanMessage.show()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    MenuItem {
+                        id: exportKmlMenuItem
+                        Text{
+                            id: exportKmlMenuItemText
+                            anchors.centerIn: parent
+                            text: LocalStrings.getLocalTextValue("exportkml")
+                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                            font.pixelSize: StyleGlobalConsts.getTextEditLabelPixelSize()
+                            color: exportKmlMenuItem.highlighted ? StyleGlobalConsts.getSolidButtonTextColor() : StyleGlobalConsts.getTextPrimaryColor()
+                        }
+
+                        background: Item {
+                            implicitWidth: exportKmlMenuItemText.contentWidth
+                            implicitHeight: exportKmlMenuItemText.contentHeight + 20
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: exportKmlMenuItem.highlighted ? StyleGlobalConsts.getThemeColor() : StyleGlobalConsts.getTransparentColor()
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true // enable mouse enter events when no mouse buttons are pressed
+                                    onContainsMouseChanged: exportKmlMenuItem.highlighted = containsMouse // set the highlighted flag when the mouse hovers the MenuItem
+                                    onClicked: {
+                                        contextMenu.close()
+                                        if(m_reportStatus === 0 && listView.currentIndex >= 0 ){
+                                            SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                                            SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+
+                                            ProjectStructure.saveKMLFileIntoProject(SelectPlanBackend.getPlan())
+                                            kmlSaveMessage.messageDescription = "Your kml file is saved at location : "+ProjectStructure.getKMLFilePath()
+                                            kmlSaveMessage.show()
+                                        }
+                                        else{
+                                            emptyPlanMessage.show()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    //                    MenuItem {
+                    //                        id: deleteProjectMenuItem
+                    //                        height:  contextMenu.width * 0.35
+                    //                        Text {
+                    //                            id: deleteProjectMenuItemText
+                    //                            anchors.centerIn: parent
+                    //                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+                    //                            font.pixelSize: StyleGlobalConsts.getTextEditLabelPixelSize()
+                    //                            font.weight: "Normal"
+                    //                            text:  "Delete plan"
+                    //                            color: focus ? StyleGlobalConsts.getBackgroundPrimaryColor() : StyleGlobalConsts.getTextPrimaryColor()
+                    //                        }
+                    //                        onClicked:{
+                    //                            if(listView.currentIndex >= 0 && m_reportStatus === 0){
+                    //                                SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                    //                                SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+
+                    //                                deletePlanMessage.messageDetails =  LocalStrings.getLocalTextValue("yes")
+                    //                                deletePlanMessage.messageDescription =  "Do you really want to delete the plan?"
+                    //                                deletePlanMessage.show()
+                    //                            }
+                    //                            else{
+                    //                                emptyPlanMessage.show()
+                    //                            }
+                    //                        }
+                    //                    }
+                    //                    MenuItem {
+                    //                        id: exportKmlMenuItem
+                    //                        height:  contextMenu.width * 0.35
+                    //                        Text {
+                    //                            id: exportKmlMenuItemText
+                    //                            anchors.centerIn: parent
+                    //                            font.family: mainWindowWithStackView.aeroGCSDefaultFonts //"Open Sans"
+                    //                            font.pixelSize: StyleGlobalConsts.getTextEditLabelPixelSize()
+                    //                            font.weight: "Normal"
+                    //                            text:  "Export KML"
+                    //                            color: focus ? StyleGlobalConsts.getBackgroundPrimaryColor() : StyleGlobalConsts.getTextPrimaryColor()
+                    //                        }
+                    //                        onClicked: {
+                    //                            if(m_reportStatus === 0 && listView.currentIndex >= 0 ){
+                    //                                SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                    //                                SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+
+                    //                                ProjectStructure.saveKMLFileIntoProject(SelectPlanBackend.getPlan())
+                    //                                kmlSaveMessage.messageDescription = "Your kml file is saved at location : "+ProjectStructure.getKMLFilePath()
+                    //                                kmlSaveMessage.show()
+                    //                            }
+                    //                            else{
+                    //                                emptyPlanMessage.show()
+                    //                            }
+                    //                        }
+                    //                    }
+
+                }
+
+                Rectangle {
+                    id:rectMenu
+                    width: myFirstProjectSecSecRect.height * 0.09
+                    height: myFirstProjectSecSecRect.height * 0.09
+                    radius: myFirstProjectSecSecRect.height * 0.09
+                    anchors.top: gMapImage.top
+                    anchors.topMargin: myFirstProjectSecSecRect.height * 0.03
+                    anchors.right: gMapImage.right
+                    anchors.rightMargin: myFirstProjectSecSecRect.height * 0.03
+                    color: StyleGlobalConsts.getThemeColor()
+                    //  border.color: "black"
+                    Image {
+                        id: myMenuIcon
+                        anchors.centerIn: parent
+                        width: myFirstProjectSecSecRect.height * 0.06
+                        height: myFirstProjectSecSecRect.height * 0.06
+                        source: "assets/more-vertical.png"
+                    }
+                    MouseArea{
+                        id: myMenuIconMouseArea
+                        width: rectMenu.width
+                        height: rectMenu.height
+                        onClicked: {
+                            contextMenu.popup(mouseX+contextMenu.width * 1.3, mouseY+myFirstProjectSecSecRect.height * 0.09 )
+                        }
+                    }
+                }
+            }
+        }
+
+        //        Label{
+        //            id: projectNameLabel
+        //            anchors.left:projectNameTextLabel.left
+        //            text: "Project Name"
+        //            width: contentWidth
+        //            height: contentHeight
+        //            anchors.bottom:projectNameTextLabel.top
+        //            anchors.bottomMargin: projectNameLabel.height * 0.2
+        //            verticalAlignment: Text.AlignVCenter
+        //            font.pixelSize: StyleGlobalConsts.getSmallLabelPixelSize()
+        //            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+        //            color: StyleGlobalConsts.getTextSecondaryColor()
+        //        }
+
+        //        Label{
+        //            id: projectNameTextLabel
+        //            anchors.left: myFirstProjectSecRect.left
+        //            anchors.leftMargin: myFirstProjectSecRect.width * 0.05
+        //            width: contentWidth
+        //            height: contentHeight
+        //            anchors.topMargin: myFirstProjectSecRect.height * 0.05
+        //            anchors.top: myFirstProjectSecSecRect.bottom
+        //            text: Qt.platform.os == "android" ? ProjectStructure.getProjectName().replace(MySerialPort.getAndroidFolderPath() + "/AeroGCSWorkspace/","")
+        //                                              : ProjectStructure.getProjectName().replace("AeroGCSWorkspace/","")
+        //            verticalAlignment: Text.AlignVCenter
+        //            font.pixelSize: StyleGlobalConsts.getRPASettingsLabelPixelSize()//16
+        //            font.weight: "DemiBold"
+        //            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+        //        }
+
+
+        //        Label{
+        //            id: clientNameLabel
+        //            width: contentWidth
+        //            height: contentHeight
+        //            anchors.left:clientNameTextLabel.left
+        //            text: "Client Name"
+        //            anchors.bottom:clientNameTextLabel.top
+        //            anchors.bottomMargin: clientNameTextLabel.height * 0.08
+        //            verticalAlignment: Text.AlignVCenter
+        //            font.pixelSize: StyleGlobalConsts.getSmallLabelPixelSize()
+        //            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+        //            color: StyleGlobalConsts.getTextSecondaryColor()
+        //        }
+
+        //        Label {
+        //            id: clientNameTextLabel
+        //            anchors.left: projectNameTextLabel.left
+        //            width: contentWidth
+        //            height: contentHeight
+        //            anchors.topMargin: clientNameTextLabel.height * 1.6
+        //            anchors.top: projectNameTextLabel.bottom
+        //            font.pixelSize: StyleGlobalConsts.getRPASettingsLabelPixelSize()//16
+        //            font.weight: "DemiBold"
+        //            color: StyleGlobalConsts.getTextPrimaryColor()//"#1D1D1F"
+        //            text: Qt.platform.os == "android" ? ProjectStructure.getProjectName().replace(MySerialPort.getAndroidFolderPath() + "/AeroGCSWorkspace/","")
+        //                                              : ProjectStructure.getProjectName().replace("AeroGCSWorkspace/","")
+
+        //        }
+
+        //        Label{
+        //            id: planNameLabel
+        //            width: contentWidth
+        //            height: contentHeight
+        //            anchors.left:planNameTextLabel.left
+        //            text: "Plan Name"
+        //            anchors.bottom:planNameTextLabel.top
+        //            anchors.bottomMargin: planNameTextLabel.height * 0.08
+        //            verticalAlignment: Text.AlignVCenter
+        //            font.pixelSize: StyleGlobalConsts.getSmallLabelPixelSize()
+        //            font.family: mainWindowWithStackView.aeroGCSDefaultFonts
+        //            color: StyleGlobalConsts.getTextSecondaryColor()
+        //        }
+
+        //        Label {
+        //            id: planNameTextLabel
+        //            anchors.left: projectNameTextLabel.left
+        //            width: contentWidth
+        //            height: contentHeight
+        //            anchors.topMargin: planNameTextLabel.height * 1.6
+        //            anchors.top: clientNameTextLabel.bottom
+        //            font.pixelSize: StyleGlobalConsts.getRPASettingsLabelPixelSize()
+        //            font.weight: "DemiBold"
+        //            color: StyleGlobalConsts.getTextPrimaryColor()
+
+        //            text: Qt.platform.os == "android" ? ProjectStructure.getProjectName().replace(MySerialPort.getAndroidFolderPath() + "/AeroGCSWorkspace/","")
+        //                                              : ProjectStructure.getProjectName().replace("AeroGCSWorkspace/","")
+
+        //        }
+
+
+        RoundButton{
+            id: openPlanButton
+            anchors.bottom: editPlanButton.top
+            anchors.bottomMargin: openPlanButton.height * 0.37
+            anchors.horizontalCenter: myFirstProjectSecRect.horizontalCenter
+            anchors.margins: 20
+            width: StyleGlobalConsts.defaultButtonWidth()
+            height: StyleGlobalConsts.defaultButtonHeight()
+            radius: StyleGlobalConsts.defaultButtonRadius()
+            background: Rectangle {
+                id: startMissionBgRect
+                radius: openPlanButton.radius
+                color: StyleGlobalConsts.getThemeColor()//"#48B0E5"
+                border.width: 1
+                border.color: StyleGlobalConsts.getThemeColor()//"#48B0E5"
+            }
+            Text {
+                id: openPlanText
+                anchors.centerIn: openPlanButton
+                text: qsTr("Open Plan")
+                font.family: mainWindowWithStackView.aeroGCSDefaultFonts //"Open Sans"
+                font.pixelSize: StyleGlobalConsts.getButtonPixelSize()//15
+                color: StyleGlobalConsts.getSolidButtonTextColor()
+                font.letterSpacing: 1
+            }
+            onClicked:
+            {
+                ProjectStructure.setFlightId(ProjectStructure.getFlightIdForExistingPlan())
+                startMissionBgRect.color = StyleGlobalConsts.getThemeColor()
+                openPlanText.color = StyleGlobalConsts.getSolidButtonTextColor()
+                plannedOffsiteBgRect.color = StyleGlobalConsts.getTransparentColor()
+                plannedOffsiteText.color = StyleGlobalConsts.getThemeColor()
+                editPlanBgRect.color = StyleGlobalConsts.getTransparentColor()
+                editPlanText.color = StyleGlobalConsts.getThemeColor()
+                sendPush();
+            }
+        }
+
+
+        RoundButton{
+            id: editPlanButton
+            anchors.bottom: plannedOffsiteButton.top
+            anchors.horizontalCenter: myFirstProjectSecRect.horizontalCenter
+            anchors.bottomMargin: openPlanButton.height * 0.37
+            width: StyleGlobalConsts.defaultButtonWidth()
+            height: StyleGlobalConsts.defaultButtonHeight()
+            radius: StyleGlobalConsts.defaultButtonRadius()
+            background: Rectangle {
+                id: editPlanBgRect
+                radius: editPlanButton.radius
+                color: StyleGlobalConsts.getTransparentColor()
+                border.width: 1
+                border.color: StyleGlobalConsts.getThemeColor()//"#48B0E5"
+            }
+            Text {
+                id: editPlanText
+                anchors.centerIn: editPlanButton
+                text: qsTr("Edit Plan")
+                font.family: mainWindowWithStackView.aeroGCSDefaultFonts//"Open Sans"
+                font.pixelSize: StyleGlobalConsts.getButtonPixelSize()//15
+                color: StyleGlobalConsts.getThemeColor()//"#48B0E5"
+                font.letterSpacing: 1
+            }
+            onClicked:
+            {
+                startMissionBgRect.color = StyleGlobalConsts.getTransparentColor()
+                openPlanText.color = StyleGlobalConsts.getThemeColor()
+                plannedOffsiteBgRect.color = StyleGlobalConsts.getTransparentColor()
+                plannedOffsiteText.color = StyleGlobalConsts.getThemeColor()
+                editPlanBgRect.color = StyleGlobalConsts.getThemeColor()
+                editPlanText.color = StyleGlobalConsts.getSolidButtonTextColor()
+                if(listView.currentIndex >= 0 && m_reportStatus === 0){
+                    Lists.clearDataMarkers();
+                    Geofence.clearGeoFenceData()
+                    pathController.clearGeoPath();
+                    pathController.clearGeofenceGeoPath()
+                    pathController.clearCompletedPath()
+                    pathController.clearDGCAPath()
+
+                    ProjectStructure.setFlightId(ProjectStructure.getFlightIdForExistingPlan())
+                    SelectPlanBackend.setPlanName(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                    SelectPlanBackend.setPlan(SelectPlanBackend.dataList[listView.currentIndex].name)
+                    console.log("MissionStatistics.json file read : ",SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                    MissionStatistics.readMissionStatistics(SelectPlanBackend.dataList[listView.currentIndex].filePath)
+                    MissionStatistics.getMissionType()
+                    MissionStatistics.setEditPlanFlag(1)
+                    mainStackView.push(mainStackView.mainWaypointsStackView)
+                }
+                else
+                {
+                    emptyPlanMessage.show()
+                }
+            }
+        }
+
+        RoundButton{
+            id: plannedOffsiteButton
+            anchors.bottom: myFirstProjectSecRect.bottom
+            anchors.bottomMargin: myFirstProjectSecRect.width * 0.24
+            anchors.horizontalCenter: myFirstProjectSecRect.horizontalCenter
+            width: StyleGlobalConsts.defaultButtonWidth()
+            height: StyleGlobalConsts.defaultButtonHeight()
+            radius: StyleGlobalConsts.defaultButtonRadius()
+            background: Rectangle {
+                id: plannedOffsiteBgRect
+                radius: plannedOffsiteButton.radius
+                color: StyleGlobalConsts.getTransparentColor()
+                border.width: 1
+                border.color: StyleGlobalConsts.getThemeColor()//"#48B0E5"
+            }
+            Text {
+                id: plannedOffsiteText
+                anchors.centerIn: plannedOffsiteButton
+                text: qsTr("New Plan")
+                font.family: mainWindowWithStackView.aeroGCSDefaultFonts//"Open Sans"
+                font.pixelSize: StyleGlobalConsts.getButtonPixelSize()//15
+                color: StyleGlobalConsts.getThemeColor()//"#48B0E5"
+                font.letterSpacing: 1
+            }
+            onClicked:
+            {
+                plannedOffsiteBgRect.color = StyleGlobalConsts.getThemeColor()
+                plannedOffsiteText.color = StyleGlobalConsts.getSolidButtonTextColor()
+                startMissionBgRect.color = StyleGlobalConsts.getTransparentColor()
+                openPlanText.color = StyleGlobalConsts.getThemeColor()
+                editPlanBgRect.color = StyleGlobalConsts.getTransparentColor()
+                editPlanText.color = StyleGlobalConsts.getThemeColor()
+                if(MainWindowGlobalContext.getNPNTFlagStatus() === 1)
+                {
+                    SelectPlanBackend.setProjectName(ProjectStructure.getProjectName());//
+                    SelectPlanBackend.setPlanStatus(1);
+                    mainStackView.push(mainStackView.mainNewProjectStackView)
+                }
+                else{
+                    if(AccessGrantHandler.getIsAllowedToCreatePlan(ProjectStructure.getPlannedFlightCount() + ProjectStructure.getCompletedFlightCount()) === true)
+                    {
+                        SelectPlanBackend.setProjectName(ProjectStructure.getProjectName());//
+                        SelectPlanBackend.setPlanStatus(1);
+                        mainStackView.push(mainStackView.mainNewProjectStackView)
+                    }
+                    else
+                    {
+                        subscriptionAlert.show()
+                    }
+                }
+            }
+        }
+ }
+
+    DropShadow {
+        anchors.fill: myFirstProjectSecRect
+        verticalOffset: 6
+        radius: 8.0
+        samples: 17
+        color: StyleGlobalConsts.getDropshadowColor()
+        source: myFirstProjectSecRect
+    }
+}

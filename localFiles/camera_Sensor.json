@@ -1,0 +1,694 @@
+{
+    "cameras": [
+        {
+            "name": "Sony A6000",
+            "sensor_width": "23.5",
+            "sensor_height": "15.6",
+            "focal_length": "16.0"
+        },
+        {
+            "name": "Sony Rx100 II",
+            "sensor_width": "13.2",
+            "sensor_height": "8.8",
+            "focal_length": "10.4"
+        },
+        {
+            "name": "GoPro Hero4",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "16.5"
+        },
+        {
+            "name": "GoPro Hero7",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "16.5"
+        },
+        {
+            "name": "GoPro Hero8",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "16.5"
+        },
+        {
+            "name": "GoPro Hero9",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "16.5"
+        },
+        {
+            "name": "GoPro Hero10",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "16.5"
+        },
+        {
+            "name": "GoPro Hero11",
+            "sensor_width": "6.4",
+            "sensor_height": "5.6",
+            "focal_length": "18.0"
+        },
+        {
+            "name": "DJI Phantom 4",
+            "sensor_width": "6.3",
+            "sensor_height": "4.7",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "DJI Phantom4 Pro",
+            "sensor_width": "13.2",
+            "sensor_height": "8.8",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI Zenmuse X5R",
+            "sensor_width": "13.2",
+            "sensor_height": "8.8",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "DJI Zenmuse X5S",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "DJI Zenmuse X7",
+            "sensor_width": "23.5",
+            "sensor_height": "15.7",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "DJI FC1102",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI FC2103",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI FC220",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI FC300C",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI FC300S",
+            "sensor_width": "6.16",
+            "sensor_height": "4.62",
+            "focal_length": "3.6"
+        },
+        {
+            "name": "DJI FC300X",
+            "sensor_width": "6.16",
+            "sensor_height": "4.62",
+            "focal_length": "3.6"
+        },
+        {
+            "name": "DJI FC300XW",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "DJI FC330",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "DJI FC350",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "DJI FC550",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "DJI FC550RAW",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "DJI FC6310",
+            "sensor_width": "13.0",
+            "sensor_height": "8.0",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "DJI FC6310R",
+            "sensor_width": "13.0",
+            "sensor_height": "8.0",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "DJI FC6310S",
+            "sensor_width": "13.0",
+            "sensor_height": "8.0",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "DJI FC6510",
+            "sensor_width": "13.2",
+            "sensor_height": "8.8",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "DJI FC6520",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "DJI FC6540",
+            "sensor_width": "23.5",
+            "sensor_height": "15.7",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "DJI FC7203",
+            "sensor_width": "6.16",
+            "sensor_height": "4.62",
+            "focal_length": "3.6"
+        },
+        {
+            "name": "DJI FC7303",
+            "sensor_width": "6.16",
+            "sensor_height": "4.62",
+            "focal_length": "3.6"
+        },
+        {
+            "name": "DJI Mavic3",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI M3T",
+            "sensor_width": "6.4",
+            "sensor_height": "4.8",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI Phantom 4",
+            "sensor_width": "6.3",
+            "sensor_height": "4.7",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI Phantom 4 Pro",
+            "sensor_width": "13.2",
+            "sensor_height": "8.8",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI Phantom Vision FC200",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI X3",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "DJI X5R",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "DJI Zenmuse X4S",
+            "sensor_width": "13.2",
+            "sensor_height": "8.8",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI Zenmuse X5S",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "DJI Zenmuse X7",
+            "sensor_width": "23.5",
+            "sensor_height": "15.7",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "DJI Zenmuse Z30",
+            "sensor_width": "7.4",
+            "sensor_height": "5.55",
+            "focal_length": "4.3"
+        },
+        {
+            "name": "DJI Mavic Air 2",
+            "sensor_width": "6.4",
+            "sensor_height": "4.8",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI Mavic 3 (7X)",
+            "sensor_width": "6.4",
+            "sensor_height": "4.8",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI Mavic 3(24mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "DJI XT2 Thermal",
+            "sensor_width": "10.88",
+            "sensor_height": "8.704",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "Sony A6000",
+            "sensor_width": "23.5",
+            "sensor_height": "15.6",
+            "focal_length": "16.0"
+        },
+        {
+            "name": "Sony Rx100 II",
+            "sensor_width": "13.2",
+            "sensor_height": "8.8",
+            "focal_length": "10.4"
+        },
+        {
+            "name": "DJI Matrice 300 RTK with Zenmuse P1 (50mm lens)",
+            "sensor_width": "35.9",
+            "sensor_height": "24.0",
+            "focal_length": "50.0"
+        },
+        {
+            "name": "DJI Matrice 300 RTK with Zenmuse P1 (35mm lens)",
+            "sensor_width": "35.9",
+            "sensor_height": "24.0",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "DJI Matrice 300 RTK with Zenmuse P1 (24mm lens)",
+            "sensor_width": "35.9",
+            "sensor_height": "24.0",
+            "focal_length": "24.0"
+        },
+        {
+            "name": "Quantum with Flir Matrix",
+            "sensor_width": "10.88",
+            "sensor_height": "8.7",
+            "focal_length": "19.0"
+        },
+        {
+            "name": "Quantum with Altum Thermal",
+            "sensor_width": "1.92",
+            "sensor_height": "1.44",
+            "focal_length": "1.77"
+        },
+        {
+            "name": "Quantum with Altum Multispectral",
+            "sensor_width": "7.12",
+            "sensor_height": "5.33",
+            "focal_length": "8.0"
+        },
+        {
+            "name": "Quantum with Sony UMC 20mm",
+            "sensor_width": "23.2",
+            "sensor_height": "15.4",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "Quantum with Sony UMC 16mm",
+            "sensor_width": "23.2",
+            "sensor_height": "15.4",
+            "focal_length": "16.0"
+        },
+        {
+            "name": "Quantum with Sony RX1RII",
+            "sensor_width": "35.9",
+            "sensor_height": "24.0",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "Quantum with Rededge M/MX",
+            "sensor_width": "4.8",
+            "sensor_height": "3.6",
+            "focal_length": "5.5"
+        },
+        {
+            "name": "WingtraOne (Sony QX1 15mm)",
+            "sensor_width": "23.2",
+            "sensor_height": "15.4",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "WingtraOne (Sony QX1 20mm)",
+            "sensor_width": "23.2",
+            "sensor_height": "15.4",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "WingtraOne (Sony A6100 12mm)",
+            "sensor_width": "23.5",
+            "sensor_height": "15.6",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "WingtraOne (Sony A6100 20mm)",
+            "sensor_width": "23.5",
+            "sensor_height": "15.6",
+            "focal_length": "20.0"
+        },
+        {
+            "name": "WingtraOne (Sony RX1R2)",
+            "sensor_width": "35.9",
+            "sensor_height": "24.0",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "Wingtra RX1",
+            "sensor_width": "35.9",
+            "sensor_height": "24.0",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "Wingtra QX1 + 15mm Voigtlander",
+            "sensor_width": "23.2",
+            "sensor_height": "15.4",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "Phantom 3 Pro (Built in Camera)",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "3.57"
+        },
+        {
+            "name": "Kespry (Sony QX1-16mm)",
+            "sensor_width": "23.6",
+            "sensor_height": "15.8",
+            "focal_length": "16.0"
+        },
+        {
+            "name": "3DR Solo (Sony QX1-16mm)",
+            "sensor_width": "23.6",
+            "sensor_height": "15.8",
+            "focal_length": "16.0"
+        },
+        {
+            "name": "Ebee (Sony WX 100)",
+            "sensor_width": "6.2",
+            "sensor_height": "4.6",
+            "focal_length": "4.45"
+        },
+        {
+            "name": "Ebee (Sensefly S.O.D.A)",
+            "sensor_width": "12.75",
+            "sensor_height": "8.5",
+            "focal_length": "10.5"
+        },
+        {
+            "name": "Ebee (Canon S110)",
+            "sensor_width": "7.6",
+            "sensor_height": "5.7",
+            "focal_length": "5.2"
+        },
+        {
+            "name": "Mavic 3 Enterprise",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.3"
+        },
+        {
+            "name": "Matrice 600 (X5-12mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "Matrice 600 (X5-42mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "42.0"
+        },
+        {
+            "name": "Wingtra RX1",
+            "sensor_width": "35.9",
+            "sensor_height": "24.0",
+            "focal_length": "35.0"
+        },
+        {
+            "name": "Wingtra QX1 + 15mm Voigtlander",
+            "sensor_width": "23.2",
+            "sensor_height": "15.4",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "Phantom 3 Pro (Built in Camera)",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "3.57"
+        },
+        {
+            "name": "Kespry (Sony QX1-16mm)",
+            "sensor_width": "23.6",
+            "sensor_height": "15.8",
+            "focal_length": "16.0"
+        },
+        {
+            "name": "3DR Solo (Sony QX1-16mm)",
+            "sensor_width": "23.6",
+            "sensor_height": "15.8",
+            "focal_length": "16.0"
+        },
+        {
+            "name": "Ebee (Sony WX 100)",
+            "sensor_width": "6.2",
+            "sensor_height": "4.6",
+            "focal_length": "4.45"
+        },
+        {
+            "name": "Ebee (Sensefly S.O.D.A)",
+            "sensor_width": "12.75",
+            "sensor_height": "8.5",
+            "focal_length": "10.5"
+        },
+        {
+            "name": "Ebee (Canon S110)",
+            "sensor_width": "7.6",
+            "sensor_height": "5.7",
+            "focal_length": "5.2"
+        },
+        {
+            "name": "Mavic 3 Enterprise",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.3"
+        },
+        {
+            "name": "Matrice 600 (X5-12mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "Matrice 600 (X5-42mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "42.0"
+        },
+        {
+            "name": "Matrice 600 (X5-14mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "14.0"
+        },
+        {
+            "name": "Matrice 600 (X5-15mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "Matrice 600 (X3)",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "3.57"
+        },
+        {
+            "name": "Matrice 200 (X5S-12mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "Matrice 200 (X5S-42mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "42.0"
+        },
+        {
+            "name": "Matrice 200 (X5S-45mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "45.0"
+        },
+        {
+            "name": "Matrice 200 (X5S-14mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "14.0"
+        },
+        {
+            "name": "Matrice 200 (X5S-15mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "Matrice 200 (X4S)",
+            "sensor_width": "13.2",
+            "sensor_height": "8.0",
+            "focal_length": "8.8"
+        },
+        {
+            "name": "Matrice 100 (X5-12mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "Matrice 100 (X5-42mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "42.0"
+        },
+        {
+            "name": "Matrice 100 (X5-45mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "45.0"
+        },
+        {
+            "name": "Matrice 100 (X5-14mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "14.0"
+        },
+        {
+            "name": "Matrice 100 (X5-15mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "Matrice 100 (X3)",
+            "sensor_width": "6.17",
+            "sensor_height": "4.55",
+            "focal_length": "3.57"
+        },
+        {
+            "name": "Inspire 2 (X5S-12mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "Inspire 2 (X5S-42mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "42.0"
+        },
+        {
+            "name": "Inspire 2 (X5S-45mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "45.0"
+        },
+        {
+            "name": "Inspire 2 (X5S-14mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "14.0"
+        },
+        {
+            "name": "Inspire 2 (X5S-15mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "Inspire 2 (X4S)",
+            "sensor_width": "13.2",
+            "sensor_height": "8.0",
+            "focal_length": "8.8"
+        },
+        {
+            "name": "Inspire 1 (X5-12mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "12.0"
+        },
+        {
+            "name": "Inspire 1 (X5-42mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "42.0"
+        },
+        {
+            "name": "Inspire 1 (X5-45mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "45.0"
+        },
+        {
+            "name": "Inspire 1 (X5-14mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "14.0"
+        },
+        {
+            "name": "Inspire 1 (X5-15mm)",
+            "sensor_width": "17.3",
+            "sensor_height": "13.0",
+            "focal_length": "15.0"
+        },
+        {
+            "name": "Inspire 1 (X3)",
+            "sensor_width": "16.7",
+            "sensor_height": "4.55",
+            "focal_length": "3.57"
+        },
+        {
+            "name": "Phantom 4 Pro",
+            "sensor_width": "13.2",
+            "sensor_height": "8.0",
+            "focal_length": "8.8"
+        },
+        {
+            "name": "Phantom 4 RTK",
+            "sensor_width": "13.2",
+            "sensor_height": "8.0",
+            "focal_length": "8.8"
+        }
+    ]
+}

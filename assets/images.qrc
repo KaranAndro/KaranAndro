@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/">
+        <file>Login bg.png</file>
+        <file>calendar-1.png</file>
+        <file>email1.png</file>
+        <file>logo_dots.png</file>
+        <file>password1.png</file>
+        <file>PDRL_Logo.png</file>
+        <file>Vector.png</file>
+        <file>Vector2.png</file>
+    </qresource>
+</RCC>

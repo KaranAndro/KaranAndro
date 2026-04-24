@@ -1,0 +1,11 @@
+{
+    "Keys": ["mymap"],
+    "Provider": "mymap",
+    "Version": 101,
+    "Experimental": false,
+    "Features": [
+        "OnlineMappingFeature",
+        "OnlineGeocodingFeature",
+        "ReverseGeocodingFeature"
+    ]
+}

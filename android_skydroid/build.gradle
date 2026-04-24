@@ -1,0 +1,106 @@
+buildscript {
+
+    repositories {
+        maven  {
+            url "https://repo1.maven.org/maven2"
+        }
+    }
+    repositories {
+        google()
+                jcenter()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:3.6.0'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+                jcenter()
+                flatDir{
+            dirs 'libs'
+        }
+    }
+}
+
+apply plugin: 'com.android.application'
+
+    dependencies {
+        compile fileTree(dir: 'libs', include: ['*.jar'])
+  compile(name:'armeabi-v7a/fpvlibrary-v1.0.3', ext:'aar')
+  }
+
+  android {
+    /*******************************************************
+     * The following variables:
+     * - androidBuildToolsVersion,
+     * - androidCompileSdkVersion
+     * - qt5AndroidDir - holds the path to qt android files
+     *                   needed to build any Qt application
+     *                   on Android.
+     *
+     * are defined in gradle.properties file. This file is
+     * updated by QtCreator and androiddeployqt tools.
+     * Changing them manually might break the compilation!
+     *******************************************************/
+
+    compileSdkVersion androidCompileSdkVersion.toInteger()
+
+            buildToolsVersion '28.0.3'
+
+            sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+                    java.srcDirs = [qt5AndroidDir + '/src', 'src', 'java']
+                    aidl.srcDirs = [qt5AndroidDir + '/src', 'src', 'aidl']
+                    res.srcDirs = [qt5AndroidDir + '/res', 'res']
+                    resources.srcDirs = ['src']
+                    renderscript.srcDirs = ['src']
+                    assets.srcDirs = ['Assets']
+                    jniLibs.srcDirs = ['libs']
+        }
+    }
+
+    aaptOptions {
+        noCompress 'rcc'
+    }
+
+    defaultConfig {
+        resConfig "en"
+                minSdkVersion = 21
+                targetSdkVersion = 28
+                compileSdkVersion 28
+                ndkVersion "21.3.6528147"
+    }
+
+    buildTypes {
+
+        debug {
+            debuggable true
+            minifyEnabled false
+            shrinkResources false
+        }
+
+        release {
+            debuggable false
+            // Enables code shrinking, obfuscation, and optimization for only
+            // your project's release build type.
+            minifyEnabled true
+
+            // Enables resource shrinking, which is performed by the
+            // Android Gradle plugin.
+            shrinkResources true
+
+            // Includes the default ProGuard rules files that are packaged with
+            // the Android Gradle plugin. To learn more, go to the section about
+            // R8 configuration files.
+            proguardFile getDefaultProguardFile('proguard-android.txt')
+        }
+    }
+
+    lintOptions {
+    checkReleaseBuilds false
+    }
+}
